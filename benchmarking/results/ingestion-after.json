@@ -1,0 +1,259 @@
+{
+  "model_sha256": "74aebb552ea73b271d3b9c709923b4b7633b304fbc897a0498e52a180c3a9da9",
+  "load_s": 0.049627078999947116,
+  "python": "3.14.8 (main, Oct  1 2026, 00:00:00) [GCC 16.2.1 20260819 (Red Hat 16.2.1-2)]",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "max_tokens": 256,
+  "trials": [
+    {
+      "fresh_s": 24.319358212000225,
+      "unchanged_s": 0.00034136100020987215,
+      "reload_s": 0.0013786019999315613,
+      "edited_s": 0.13939674100038246,
+      "chunks": 336,
+      "stages": {
+        "model": 0.0,
+        "discovery": 0.00041033500019693747,
+        "extraction": 0.0005003969999961555,
+        "chunking": 0.09241014899998845,
+        "embedding": 24.160969230000774,
+        "indexing": 0.0648136350000641
+      },
+      "edit_stages": {
+        "model": 0.0,
+        "discovery": 0.0004629160002878052,
+        "extraction": 0.00021864100017410237,
+        "chunking": 0.09632787200007442,
+        "embedding": 0.009546018000037293,
+        "indexing": 0.03261976300018432
+      },
+      "embedded": 336,
+      "reused": 0,
+      "edit_embedded": 1,
+      "edit_reused": 240,
+      "semantic_sha256": "4d930373ecb0099bf528f872b476d9059da5b11db3b316a4dd58cb79252d3aa9",
+      "vectors_sha256": "3705b31f2e957af17b47ca6cb238c2cb7cd038069d85a69be7873cc8eaf68eb4",
+      "top3": [
+        [
+          [
+            "facts.txt",
+            "Domestic cats belong to the species Felis catus. Cats are obligate carnivores and require nutrients found in animal tissue. An adult cat normally has 30 permanent teeth. Kittens normally have 26 deciduous teeth. Cats use their whiskers to help sense nearby objects and air movement. A cat's whiskers are also called vibrissae. Cats have retractable claws on most of their toes. The cheetah is one of the few cat species whose claws are not fully retractable. Cats have a reflective layer behind the retina called the tapetum lucidum. The tapetum lucidum helps cats see in low-light conditions. Cats can rotate their ears independently to help localize sounds. Cats communicate using vocalizations, scent, posture, and facial expressions. Purring can occur when a cat is relaxed, stressed, injured, or seeking contact. Cats often knead soft surfaces with"
+          ],
+          [
+            "facts.txt",
+            "Africa, with a small population in India. In practical terms, wet food can contribute substantially to a cat's daily water intake. In practical terms, leaving a carrier out as a resting place can reduce carrier-related fear in some cats. When observing Milo while using a scratching post, it is relevant that a resting respiratory rate can be useful to monitor in cats with certain heart or lung conditions. For domestic-cat care and behavior, remember that breed tendencies do not predict every individual cat's behavior. One characteristic of cats is that an adult cat normally has 30 permanent teeth. Researchers and veterinarians recognize that cats mark familiar objects by rubbing their cheeks and body against them. In practical terms, calico and tortoiseshell cats are usually female because of X-linked coat-color genetics. An important detail about feline biology is that cats reach sexual maturity within their first year, although timing varies. Researchers and veterinarians recognize"
+          ],
+          [
+            "facts.txt",
+            "fact is that tabby describes a coat pattern rather than a single breed. Researchers and veterinarians recognize that litter size varies with age, breed, health, and genetics. A useful feline fact is that kittens normally have 26 deciduous teeth. Researchers and veterinarians recognize that a relaxed cat may lie with its paws tucked under its body in a loaf posture. Researchers and veterinarians recognize that feline color vision is more limited than typical human color vision. An important detail about feline biology is that young kittens initially rely heavily on smell and touch. One characteristic of cats is that constricted pupils can occur in bright light. One characteristic of cats is that an upright tail often accompanies friendly social approaches in domestic cats. An important detail about feline biology is that cats often prefer escape routes and vertical space during social tension. A useful feline fact is that a coughing cat should be evaluated if the symptom is"
+          ]
+        ],
+        [
+          [
+            "facts.txt",
+            "and touch. Weaning is a gradual transition from milk to solid food. Kittens require frequent feeding because of their small stomachs and high energy needs. Play fighting between kittens helps develop social and motor skills. Bite inhibition can be influenced by interactions with littermates. Cats reach sexual maturity within their first year, although timing varies. Female cats can have multiple litters in a year under favorable conditions. Gestation in domestic cats lasts roughly two months. A typical feline pregnancy is about 63 to 65 days. Litter size varies with age, breed, health, and genetics. Spaying prevents pregnancy and eliminates heat cycles. Neutering male cats prevents reproduction and often reduces roaming and urine marking. Cats can live well into their teens with appropriate care. Some domestic cats live beyond 20 years. Longevity varies with genetics, environment, preventive care, nutrition, and disease. Indoor-only cats often avoid several hazards associated with unrestricted outdoor"
+          ],
+          [
+            "facts.txt",
+            "care and behavior, remember that a rapidly lashing tail can indicate heightened arousal or irritation. An important detail about feline biology is that cats generally have a strong sense of smell. A useful feline fact is that domestic cats can sleep for a large portion of the day. Researchers and veterinarians recognize that free-feeding can contribute to excessive calorie intake in some cats. In practical terms, cats have a third eyelid called the nictitating membrane. An important detail about feline biology is that diet transitions are often made gradually over several days. A useful feline fact is that the cheetah is one of the few cat species whose claws are not fully retractable. When observing Toby near a sunny window, it is relevant that cats may sleep curled tightly to conserve body heat. Researchers and veterinarians recognize that cats have two lungs divided into multiple lobes. When observing Nova during a veterinary visit, it is relevant"
+          ],
+          [
+            "facts.txt",
+            "and smell while hunting. Researchers and veterinarians recognize that a typical feline pregnancy is about 63 to 65 days. One characteristic of cats is that cats scratch surfaces to maintain claws, stretch muscles, and leave visual and scent marks. A useful feline fact is that dilated pupils can occur because of low light, excitement, fear, or medical causes. For domestic-cat care and behavior, remember that changes in vocalization patterns can justify veterinary evaluation. An important detail about feline biology is that unequal pupil size is called anisocoria and can warrant veterinary evaluation. When observing Misty during early kitten development, it is relevant that cats evolved from desert-adapted ancestors and often have a relatively low thirst drive. A useful feline fact is that the black-footed cat is a small wild cat native to southern Africa. For domestic-cat care and behavior, remember that a cat's hind legs generate much of the power used for"
+          ]
+        ],
+        [
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 131 | close: 132 | volume: 10031"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-25 | company: Example3 | open: 152 | close: 153 | volume: 10052"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 103 | close: 104 | volume: 10003"
+          ]
+        ]
+      ]
+    },
+    {
+      "fresh_s": 23.248868087999654,
+      "unchanged_s": 0.00033753800016711466,
+      "reload_s": 0.00041213999975298066,
+      "edited_s": 0.1408518449998155,
+      "chunks": 336,
+      "stages": {
+        "model": 0.0,
+        "discovery": 0.00033893999989231816,
+        "extraction": 0.00039829300021665404,
+        "chunking": 0.09252260300036141,
+        "embedding": 23.092213085000367,
+        "indexing": 0.06313734100058355
+      },
+      "edit_stages": {
+        "model": 0.0,
+        "discovery": 0.00041445399983786047,
+        "extraction": 0.00019023200002266094,
+        "chunking": 0.09622315399974468,
+        "embedding": 0.01086971499989886,
+        "indexing": 0.03295483300007618
+      },
+      "embedded": 336,
+      "reused": 0,
+      "edit_embedded": 1,
+      "edit_reused": 240,
+      "semantic_sha256": "4d930373ecb0099bf528f872b476d9059da5b11db3b316a4dd58cb79252d3aa9",
+      "vectors_sha256": "3705b31f2e957af17b47ca6cb238c2cb7cd038069d85a69be7873cc8eaf68eb4",
+      "top3": [
+        [
+          [
+            "facts.txt",
+            "Domestic cats belong to the species Felis catus. Cats are obligate carnivores and require nutrients found in animal tissue. An adult cat normally has 30 permanent teeth. Kittens normally have 26 deciduous teeth. Cats use their whiskers to help sense nearby objects and air movement. A cat's whiskers are also called vibrissae. Cats have retractable claws on most of their toes. The cheetah is one of the few cat species whose claws are not fully retractable. Cats have a reflective layer behind the retina called the tapetum lucidum. The tapetum lucidum helps cats see in low-light conditions. Cats can rotate their ears independently to help localize sounds. Cats communicate using vocalizations, scent, posture, and facial expressions. Purring can occur when a cat is relaxed, stressed, injured, or seeking contact. Cats often knead soft surfaces with"
+          ],
+          [
+            "facts.txt",
+            "Africa, with a small population in India. In practical terms, wet food can contribute substantially to a cat's daily water intake. In practical terms, leaving a carrier out as a resting place can reduce carrier-related fear in some cats. When observing Milo while using a scratching post, it is relevant that a resting respiratory rate can be useful to monitor in cats with certain heart or lung conditions. For domestic-cat care and behavior, remember that breed tendencies do not predict every individual cat's behavior. One characteristic of cats is that an adult cat normally has 30 permanent teeth. Researchers and veterinarians recognize that cats mark familiar objects by rubbing their cheeks and body against them. In practical terms, calico and tortoiseshell cats are usually female because of X-linked coat-color genetics. An important detail about feline biology is that cats reach sexual maturity within their first year, although timing varies. Researchers and veterinarians recognize"
+          ],
+          [
+            "facts.txt",
+            "fact is that tabby describes a coat pattern rather than a single breed. Researchers and veterinarians recognize that litter size varies with age, breed, health, and genetics. A useful feline fact is that kittens normally have 26 deciduous teeth. Researchers and veterinarians recognize that a relaxed cat may lie with its paws tucked under its body in a loaf posture. Researchers and veterinarians recognize that feline color vision is more limited than typical human color vision. An important detail about feline biology is that young kittens initially rely heavily on smell and touch. One characteristic of cats is that constricted pupils can occur in bright light. One characteristic of cats is that an upright tail often accompanies friendly social approaches in domestic cats. An important detail about feline biology is that cats often prefer escape routes and vertical space during social tension. A useful feline fact is that a coughing cat should be evaluated if the symptom is"
+          ]
+        ],
+        [
+          [
+            "facts.txt",
+            "and touch. Weaning is a gradual transition from milk to solid food. Kittens require frequent feeding because of their small stomachs and high energy needs. Play fighting between kittens helps develop social and motor skills. Bite inhibition can be influenced by interactions with littermates. Cats reach sexual maturity within their first year, although timing varies. Female cats can have multiple litters in a year under favorable conditions. Gestation in domestic cats lasts roughly two months. A typical feline pregnancy is about 63 to 65 days. Litter size varies with age, breed, health, and genetics. Spaying prevents pregnancy and eliminates heat cycles. Neutering male cats prevents reproduction and often reduces roaming and urine marking. Cats can live well into their teens with appropriate care. Some domestic cats live beyond 20 years. Longevity varies with genetics, environment, preventive care, nutrition, and disease. Indoor-only cats often avoid several hazards associated with unrestricted outdoor"
+          ],
+          [
+            "facts.txt",
+            "care and behavior, remember that a rapidly lashing tail can indicate heightened arousal or irritation. An important detail about feline biology is that cats generally have a strong sense of smell. A useful feline fact is that domestic cats can sleep for a large portion of the day. Researchers and veterinarians recognize that free-feeding can contribute to excessive calorie intake in some cats. In practical terms, cats have a third eyelid called the nictitating membrane. An important detail about feline biology is that diet transitions are often made gradually over several days. A useful feline fact is that the cheetah is one of the few cat species whose claws are not fully retractable. When observing Toby near a sunny window, it is relevant that cats may sleep curled tightly to conserve body heat. Researchers and veterinarians recognize that cats have two lungs divided into multiple lobes. When observing Nova during a veterinary visit, it is relevant"
+          ],
+          [
+            "facts.txt",
+            "and smell while hunting. Researchers and veterinarians recognize that a typical feline pregnancy is about 63 to 65 days. One characteristic of cats is that cats scratch surfaces to maintain claws, stretch muscles, and leave visual and scent marks. A useful feline fact is that dilated pupils can occur because of low light, excitement, fear, or medical causes. For domestic-cat care and behavior, remember that changes in vocalization patterns can justify veterinary evaluation. An important detail about feline biology is that unequal pupil size is called anisocoria and can warrant veterinary evaluation. When observing Misty during early kitten development, it is relevant that cats evolved from desert-adapted ancestors and often have a relatively low thirst drive. A useful feline fact is that the black-footed cat is a small wild cat native to southern Africa. For domestic-cat care and behavior, remember that a cat's hind legs generate much of the power used for"
+          ]
+        ],
+        [
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 131 | close: 132 | volume: 10031"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-25 | company: Example3 | open: 152 | close: 153 | volume: 10052"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 103 | close: 104 | volume: 10003"
+          ]
+        ]
+      ]
+    },
+    {
+      "fresh_s": 23.33350633200007,
+      "unchanged_s": 0.0003384829997230554,
+      "reload_s": 0.0008662400005050586,
+      "edited_s": 0.1418615239999781,
+      "chunks": 336,
+      "stages": {
+        "model": 0.0,
+        "discovery": 0.0003304109995951876,
+        "extraction": 0.0004561140003715991,
+        "chunking": 0.09396693599956052,
+        "embedding": 23.175361994000014,
+        "indexing": 0.0631622740002058
+      },
+      "edit_stages": {
+        "model": 0.0,
+        "discovery": 0.0004642350004360196,
+        "extraction": 0.0001964210005098721,
+        "chunking": 0.09627272499983519,
+        "embedding": 0.01217932799954724,
+        "indexing": 0.03252679999968677
+      },
+      "embedded": 336,
+      "reused": 0,
+      "edit_embedded": 1,
+      "edit_reused": 240,
+      "semantic_sha256": "4d930373ecb0099bf528f872b476d9059da5b11db3b316a4dd58cb79252d3aa9",
+      "vectors_sha256": "3705b31f2e957af17b47ca6cb238c2cb7cd038069d85a69be7873cc8eaf68eb4",
+      "top3": [
+        [
+          [
+            "facts.txt",
+            "Domestic cats belong to the species Felis catus. Cats are obligate carnivores and require nutrients found in animal tissue. An adult cat normally has 30 permanent teeth. Kittens normally have 26 deciduous teeth. Cats use their whiskers to help sense nearby objects and air movement. A cat's whiskers are also called vibrissae. Cats have retractable claws on most of their toes. The cheetah is one of the few cat species whose claws are not fully retractable. Cats have a reflective layer behind the retina called the tapetum lucidum. The tapetum lucidum helps cats see in low-light conditions. Cats can rotate their ears independently to help localize sounds. Cats communicate using vocalizations, scent, posture, and facial expressions. Purring can occur when a cat is relaxed, stressed, injured, or seeking contact. Cats often knead soft surfaces with"
+          ],
+          [
+            "facts.txt",
+            "Africa, with a small population in India. In practical terms, wet food can contribute substantially to a cat's daily water intake. In practical terms, leaving a carrier out as a resting place can reduce carrier-related fear in some cats. When observing Milo while using a scratching post, it is relevant that a resting respiratory rate can be useful to monitor in cats with certain heart or lung conditions. For domestic-cat care and behavior, remember that breed tendencies do not predict every individual cat's behavior. One characteristic of cats is that an adult cat normally has 30 permanent teeth. Researchers and veterinarians recognize that cats mark familiar objects by rubbing their cheeks and body against them. In practical terms, calico and tortoiseshell cats are usually female because of X-linked coat-color genetics. An important detail about feline biology is that cats reach sexual maturity within their first year, although timing varies. Researchers and veterinarians recognize"
+          ],
+          [
+            "facts.txt",
+            "fact is that tabby describes a coat pattern rather than a single breed. Researchers and veterinarians recognize that litter size varies with age, breed, health, and genetics. A useful feline fact is that kittens normally have 26 deciduous teeth. Researchers and veterinarians recognize that a relaxed cat may lie with its paws tucked under its body in a loaf posture. Researchers and veterinarians recognize that feline color vision is more limited than typical human color vision. An important detail about feline biology is that young kittens initially rely heavily on smell and touch. One characteristic of cats is that constricted pupils can occur in bright light. One characteristic of cats is that an upright tail often accompanies friendly social approaches in domestic cats. An important detail about feline biology is that cats often prefer escape routes and vertical space during social tension. A useful feline fact is that a coughing cat should be evaluated if the symptom is"
+          ]
+        ],
+        [
+          [
+            "facts.txt",
+            "and touch. Weaning is a gradual transition from milk to solid food. Kittens require frequent feeding because of their small stomachs and high energy needs. Play fighting between kittens helps develop social and motor skills. Bite inhibition can be influenced by interactions with littermates. Cats reach sexual maturity within their first year, although timing varies. Female cats can have multiple litters in a year under favorable conditions. Gestation in domestic cats lasts roughly two months. A typical feline pregnancy is about 63 to 65 days. Litter size varies with age, breed, health, and genetics. Spaying prevents pregnancy and eliminates heat cycles. Neutering male cats prevents reproduction and often reduces roaming and urine marking. Cats can live well into their teens with appropriate care. Some domestic cats live beyond 20 years. Longevity varies with genetics, environment, preventive care, nutrition, and disease. Indoor-only cats often avoid several hazards associated with unrestricted outdoor"
+          ],
+          [
+            "facts.txt",
+            "care and behavior, remember that a rapidly lashing tail can indicate heightened arousal or irritation. An important detail about feline biology is that cats generally have a strong sense of smell. A useful feline fact is that domestic cats can sleep for a large portion of the day. Researchers and veterinarians recognize that free-feeding can contribute to excessive calorie intake in some cats. In practical terms, cats have a third eyelid called the nictitating membrane. An important detail about feline biology is that diet transitions are often made gradually over several days. A useful feline fact is that the cheetah is one of the few cat species whose claws are not fully retractable. When observing Toby near a sunny window, it is relevant that cats may sleep curled tightly to conserve body heat. Researchers and veterinarians recognize that cats have two lungs divided into multiple lobes. When observing Nova during a veterinary visit, it is relevant"
+          ],
+          [
+            "facts.txt",
+            "and smell while hunting. Researchers and veterinarians recognize that a typical feline pregnancy is about 63 to 65 days. One characteristic of cats is that cats scratch surfaces to maintain claws, stretch muscles, and leave visual and scent marks. A useful feline fact is that dilated pupils can occur because of low light, excitement, fear, or medical causes. For domestic-cat care and behavior, remember that changes in vocalization patterns can justify veterinary evaluation. An important detail about feline biology is that unequal pupil size is called anisocoria and can warrant veterinary evaluation. When observing Misty during early kitten development, it is relevant that cats evolved from desert-adapted ancestors and often have a relatively low thirst drive. A useful feline fact is that the black-footed cat is a small wild cat native to southern Africa. For domestic-cat care and behavior, remember that a cat's hind legs generate much of the power used for"
+          ]
+        ],
+        [
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 131 | close: 132 | volume: 10031"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-25 | company: Example3 | open: 152 | close: 153 | volume: 10052"
+          ],
+          [
+            "prices.csv",
+            "date: 2025-01-04 | company: Example3 | open: 103 | close: 104 | volume: 10003"
+          ]
+        ]
+      ]
+    }
+  ],
+  "median": {
+    "fresh_s": 23.33350633200007,
+    "unchanged_s": 0.0003384829997230554,
+    "reload_s": 0.0008662400005050586,
+    "edited_s": 0.1408518449998155
+  }
+}

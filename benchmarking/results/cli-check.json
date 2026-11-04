@@ -1,0 +1,52 @@
+[
+  {
+    "args": [
+      "ingest"
+    ],
+    "returncode": 0,
+    "asserted": "ingested=1"
+  },
+  {
+    "args": [
+      "ingest",
+      "--no-progress"
+    ],
+    "returncode": 0,
+    "asserted": "unchanged=1"
+  },
+  {
+    "args": [
+      "search",
+      "secret launch codename"
+    ],
+    "returncode": 0,
+    "asserted": "Glacier"
+  },
+  {
+    "args": [
+      "status"
+    ],
+    "returncode": 0,
+    "asserted": "ingested"
+  },
+  {
+    "args": [],
+    "returncode": 0,
+    "asserted": "Index ready (100%). Ask a question."
+  },
+  {
+    "args": [
+      "--verbose",
+      "ingest"
+    ],
+    "returncode": 0,
+    "asserted": "unchanged=1"
+  },
+  {
+    "args": [
+      "ingest",
+      "PROJECT_ROOT"
+    ],
+    "rejected": true
+  }
+]

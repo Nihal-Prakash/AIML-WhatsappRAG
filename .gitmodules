@@ -1,0 +1,6 @@
+[submodule "embedder/external/llama.cpp"]
+	path = embedder/external/llama.cpp
+	url = https://github.com/ggml-org/llama.cpp
+[submodule "embedder/external/pybind11"]
+	path = embedder/external/pybind11
+	url = https://github.com/pybind/pybind11
