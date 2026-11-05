@@ -1,8 +1,6 @@
-"""Incremental ingestion; SQLite is the durable commit, C++ VectorStore is the search index."""
 import hashlib
 import fcntl
 import json
-import re
 import sqlite3
 import time
 from array import array
@@ -14,6 +12,8 @@ from ingestion.scanner import FileScanner
 from ingestion.validation import FileValidator
 from ingestion.parsers.documents import extract, SUPPORTED, PARSER_VERSION
 from ingestion.structured_chunker import chunks_for
+
+SIMILARITY_THRESHOLD = 0.95
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS sources (
@@ -33,9 +33,6 @@ CREATE INDEX IF NOT EXISTS chunks_source ON chunks(source_id);
 CREATE INDEX IF NOT EXISTS sources_root ON sources(root);
 '''
 
-ORDINALS = ('first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth')
-LOCATION = re.compile(r'\b(slide|page)\s*(?:number\s*)?#?\s*(\d+)\b|\b(\d+)(?:st|nd|rd|th)?\s+(slide|page)\b|\b(' + '|'.join(ORDINALS) + r')\s+(slide|page)\b', re.I)
-STOPWORDS = frozenset('a an and are as at be by can describe did do does explain for from how in is it me of on or please the this to was what when where which who why with you'.split())
 
 
 def hash_file(path, block=1024 * 1024):
@@ -70,22 +67,6 @@ class KnowledgeIndex:
         self.store = None
         self.vector_ids = array('q')
         self.generation = self.db.execute('SELECT COALESCE(MAX(last_successful_index_generation), 0) FROM sources').fetchone()[0]
-        if embedder is not None:
-            self._ensure_fts()
-
-    def _ensure_fts(self):
-        if self.db.execute("SELECT 1 FROM sqlite_master WHERE name='chunks_fts'").fetchone():
-            return
-        # First-time backfill and maintenance triggers commit together for existing SQLite indexes.
-        self.db.execute('BEGIN')
-        with self.db:
-            self.db.execute("CREATE VIRTUAL TABLE chunks_fts USING fts5(text, source_path, content='chunks', content_rowid='vector_id')")
-            self.db.execute('''CREATE TRIGGER chunks_fts_insert AFTER INSERT ON chunks BEGIN
-                INSERT INTO chunks_fts(rowid,text,source_path) VALUES(new.vector_id,new.text,new.source_path); END''')
-            self.db.execute('''CREATE TRIGGER chunks_fts_delete AFTER DELETE ON chunks BEGIN
-                INSERT INTO chunks_fts(chunks_fts,rowid,text,source_path)
-                VALUES('delete',old.vector_id,old.text,old.source_path); END''')
-            self.db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES('rebuild')")
 
     def close(self):
         self.db.close()
@@ -291,12 +272,17 @@ class KnowledgeIndex:
             store.add_packed(b''.join(row[1] for row in rows))
         self.store, self.vector_ids = store, ids
 
-    def search(self, query, top_k=3):
+    def search(self, query):
+        if self.embedder is None:
+            raise RuntimeError('native embedder required for search')
         if not query.strip() or self.embedder.token_count(query) > self.embedder.max_tokens:
             raise ValueError('query is empty or exceeds the native embedding token budget')
         if self.store is None:
             self.reload()
-        results = self.store.search(self.embedder.embed(query), top_k=top_k)
+        assert self.store is not None
+        if self.store.size == 0:
+            return []
+        results = self.store.search(self.embedder.embed(query), SIMILARITY_THRESHOLD)
         hits = []
         for i, score in results:
             row = self.db.execute('''SELECT c.vector_id,c.chunk_id,c.document_id,c.source_path,c.text,c.location,s.root
@@ -305,110 +291,6 @@ class KnowledgeIndex:
             hits.append(dict(vector_id=row[0], chunk_id=row[1], document_id=row[2], source_path=row[3],
                              text=row[4], location=json.loads(row[5]), source_root=row[6], similarity=score))
         return hits
-
-    def _passage(self, vector_id, budget=450):
-        source_id, path, location, root = self.db.execute('''SELECT c.source_id,c.source_path,c.location,s.root
-            FROM chunks c JOIN sources s ON c.source_id=s.source_id WHERE c.vector_id=?''', (vector_id,)).fetchone()
-        location = json.loads(location)
-        scope = next((key for key in ('slide', 'page') if key in location), None)
-        if scope:
-            rows = self.db.execute('''SELECT vector_id,text FROM chunks WHERE source_id=?
-                AND json_extract(location,?)=? ORDER BY vector_id''',
-                (source_id, f'$.{scope}', location[scope])).fetchall()
-        else:
-            # ponytail: local neighbor window; group other formats only when relevance tests justify it.
-            rows = self.db.execute('''SELECT vector_id,text FROM chunks WHERE source_id=?
-                AND vector_id BETWEEN ? AND ? ORDER BY vector_id''',
-                (source_id, vector_id - 2, vector_id + 2)).fetchall()
-        pos = next(i for i, row in enumerate(rows) if row[0] == vector_id)
-        selected = list(rows if len(rows) <= 64 else rows[max(0, pos - 4):pos + 5])
-        while len(selected) > 1 and self.embedder.token_count('\n'.join(row[1] for row in selected)) > budget:
-            if abs(selected[0][0] - vector_id) >= abs(selected[-1][0] - vector_id):
-                selected.pop(0)
-            else:
-                selected.pop()
-        return dict(vector_id=vector_id, source_path=path, source_root=root, location=location,
-                    text='\n'.join(row[1] for row in selected), partial=len(selected) < len(rows),
-                    covered={row[0] for row in selected})
-
-    def _choose_source(self, matches, query, label):
-        if len(matches) > 1:
-            named = [row for row in matches if re.search(r'(?<!\w)' + re.escape(Path(row[1]).name) + r'(?!\w)', query, re.I)]
-            if len(named) != 1:
-                raise ValueError(f'Multiple documents have {label}; include the filename.')
-            return named[0]
-        return matches[0] if matches else None
-
-    def evidence(self, query, top_k=3):
-        if not query.strip() or self.embedder.token_count(query) > self.embedder.max_tokens:
-            raise ValueError('query is empty or exceeds the native embedding token budget')
-        if top_k <= 0:
-            return []
-        if re.search(r'\b(?:last|final|highest)\s+(?:(?:indexed|available|pdf)\s+)?page\b', query, re.I):
-            matches = self.db.execute('''SELECT c.source_id,c.source_path,MAX(json_extract(c.location,'$.page'))
-                FROM chunks c JOIN sources s ON c.source_id=s.source_id
-                WHERE s.embedding_model_id=? AND s.ingestion_status IN ('ingested','partial')
-                AND json_extract(c.location,'$.page') IS NOT NULL
-                GROUP BY c.source_id,c.source_path''', (self.model_id,)).fetchall()
-            chosen = self._choose_source(matches, query, 'indexed pages')
-            if not chosen:
-                return []
-            vector_id = self.db.execute('''SELECT vector_id FROM chunks WHERE source_id=?
-                AND json_extract(location,'$.page')=? ORDER BY vector_id LIMIT 1''',
-                (chosen[0], chosen[2])).fetchone()[0]
-            passage = self._passage(vector_id)
-            passage.pop('covered')
-            passage['text'] = f'Last indexed page: {chosen[2]}.\n' + passage['text']
-            return [passage]
-        locator = LOCATION.search(query)
-        if locator:
-            scope = locator.group(1) or locator.group(4) or locator.group(6)
-            number = (ORDINALS.index(locator.group(5).lower()) + 1 if locator.group(5)
-                      else int(locator.group(2) or locator.group(3)))
-            matches = self.db.execute('''SELECT c.source_id,c.source_path,MIN(c.vector_id) FROM chunks c
-                JOIN sources s ON c.source_id=s.source_id WHERE s.embedding_model_id=?
-                AND s.ingestion_status IN ('ingested','partial') AND json_extract(c.location,?)=?
-                GROUP BY c.source_id,c.source_path ORDER BY MIN(c.vector_id)''',
-                (self.model_id, f'$.{scope.lower()}', number)).fetchall()
-            chosen = self._choose_source(matches, query, f'{scope.lower()} {number}')
-            if not chosen:
-                return []
-            passage = self._passage(chosen[2], budget=800)
-            passage.pop('covered')
-            return [passage]
-
-        terms = list(dict.fromkeys(word for word in re.findall(r'[^\W_]+', query.casefold())
-                                   if len(word) > 2 and word not in STOPWORDS))[:8]
-        lexical = []
-        if terms:
-            expression = ' OR '.join(f'"{term}"' for term in terms)
-            lexical = [row[0] for row in self.db.execute('''SELECT chunks_fts.rowid FROM chunks_fts
-                JOIN chunks c ON c.vector_id=chunks_fts.rowid JOIN sources s ON c.source_id=s.source_id
-                WHERE chunks_fts MATCH ? AND s.embedding_model_id=? AND s.ingestion_status IN ('ingested','partial')
-                ORDER BY bm25(chunks_fts) LIMIT 20''', (expression, self.model_id))]
-        semantic = self.search(query, top_k=16)
-        # ponytail: conservative uncalibrated fallback; tune on a real QA set before broadening.
-        if not lexical and (not semantic or semantic[0]['similarity'] < .78):
-            return []
-        ranks = {hit['vector_id']: 1 / (i + 4) for i, hit in enumerate(semantic)}
-        for i, vector_id in enumerate(lexical):
-            ranks[vector_id] = ranks.get(vector_id, 0) + 2 / (i + 4)
-        passages, covered = [], set()
-        for vector_id in sorted(ranks, key=ranks.get, reverse=True):
-            if vector_id in covered:
-                continue
-            passage = self._passage(vector_id)
-            covered.update(passage.pop('covered'))
-            passages.append(passage)
-            if len(passages) == top_k:
-                break
-        if len(passages) > 1 and not re.search(r'\b(compare|versus|between)\b', query, re.I):
-            words = re.findall(r'[^\W_]+', query.casefold())
-            # ponytail: focus exact two-word matches; keep multiple passages for comparisons.
-            if any(a not in STOPWORDS and b not in STOPWORDS and
-                   f'{a} {b}' in passages[0]['text'].casefold() for a, b in zip(words, words[1:])):
-                return passages[:1]
-        return passages
 
     def status(self):
         rows = self.db.execute('''SELECT relative_source_path, ingestion_status, COUNT(c.vector_id), s.error

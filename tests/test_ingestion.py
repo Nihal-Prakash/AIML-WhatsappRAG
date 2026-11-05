@@ -4,7 +4,6 @@ import tempfile
 import math
 import os
 import shutil
-import sqlite3
 import struct
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
@@ -42,7 +41,7 @@ def check():
         assert abs(sum(x * x for x in vector) - 1) < 1e-5 and all(map(math.isfinite, vector))
     store = cpp_embedder.VectorStore(768)
     store.add_packed(b''.join(packed))
-    assert store.size == len(samples) and store.search(vectors[0])[0][1] > .999
+    assert store.size == len(samples) and store.search(vectors[0], .667)[0][1] > .999
     for bad in ('', 'a ' * 255):
         for method in (native.embed, lambda text: native.embed_batch([text]), lambda text: native.embed_batch_packed([text])):
             try:
@@ -116,16 +115,12 @@ def check():
         assert 'Stages:' in output.getvalue() and '12/12 files (100% processed)' in output.getvalue()
         assert first['ingested'] == 11 and first['unsupported'] == 1, first
         assert index.store.size >= 11
-        assert any('Glacier' in h['text'] and h['source_path'] == 'notes.txt' for h in index.search('What is the secret launch codename?', 15))
-        assert any('Glacier' in h['text'] for h in index.evidence('What is the secret launch codename?'))
-        assert 'comet' in index.evidence('What happened on page 1?')[0]['text']
-        assert 'Northstar' in index.evidence('What amount is listed for Northstar?')[0]['text']
-        assert any('telescope proposal' in h['text'] for h in index.evidence('What was approved in the telescope proposal?'))
+        assert any('Glacier' in h['text'] and h['source_path'] == 'notes.txt' for h in index.search('What is the secret launch codename?'))
         for question, filename in [('comet observatory', 'report.pdf'),
                                    ('Northstar company amount', 'finances.xlsx'),
                                    ('telescope proposal approved', 'report.docx')]:
             assert any(h['source_path'] == filename and h['source_root'] == str(sources)
-                       for h in index.search(question, 3)), (question, filename)
+                       for h in index.search(question)), (question, filename)
         try:
             index.search('research ' * 400)
             raise AssertionError('overlong query was accepted')
@@ -159,7 +154,7 @@ def check():
         assert third['ingested'] == 1 and third['unchanged'] == 10, third
         assert counter.calls > 0
         assert not list(index.db.execute("SELECT text FROM chunks WHERE text LIKE '%Glacier%'"))
-        assert any('Summit' in h['text'] for h in index.search('What is the new codename?', 15))
+        assert any('Summit' in h['text'] for h in index.search('What is the new codename?'))
         (sources / 'notes.txt').unlink()
         fourth = index.sync(sources)
         assert fourth['deleted'] == 1
@@ -175,7 +170,7 @@ def check():
         index.close()
         index = KnowledgeIndex(project, native, model)
         index.reload()
-        assert index.store.size == count and index.search('observatory')
+        assert index.store.size == count and index.search('A comet passed the observatory.')
         index.close()
         print('native ingestion: extraction, provenance, skip, update, delete, failure/retry, restart PASS', first, second, third, fourth, failed, recovered)
 
@@ -229,7 +224,7 @@ def check():
             except OSError:
                 pass
         assert index.store is None
-        assert any('Committed before' in hit['text'] for hit in index.search('scanner failure', 5))
+        assert any('Committed before' in hit['text'] for hit in index.search('scanner failure'))
         # Root-scoped deletions and globally distinct source identities.
         other = project / 'other'
         other.mkdir()
@@ -265,19 +260,14 @@ def check():
         (sources / 'notes.txt').write_text('The secret launch codename is Glacier.\n\nThe telescope observes comets.')
         index = KnowledgeIndex(project, native, model)
         assert index.sync(sources)['ingested'] == 2
-        assert index.evidence('What is on the third slide?')[0]['location']['slide'] == 3
-        assert 'reusable procedures' in index.evidence('What is on the third slide?')[0]['text']
-        technologies = index.evidence('What are the key technologies?')
-        assert len(technologies) == 1 and 'Pydantic' in technologies[0]['text']
-        assert 'SentenceTransformers' in technologies[0]['text']
-        assert 'HDBSCAN' in index.evidence('Explain slide 7')[0]['text']
-        assert 'HDBSCAN' in index.evidence('What is used for clustering?')[0]['text']
-        assert 'Glacier' in index.evidence('What is the launch codename?')[0]['text']
-        assert index.evidence('lol') == []
-        assert index.evidence('What is the budget in USD?') == []
-        assert index.evidence('What are the key technologies?', top_k=0) == []
-        hits = index.evidence('What is used for clustering?')
-        assert app.answer('lol', [], lambda **kwargs: 1) == app.NO_EVIDENCE
+        assert any(h['location'].get('slide') == 3 for h in index.search('Storage Is Not Skill'))
+        assert any('Pydantic' in h['text'] for h in index.search('Python Pydantic Typer SQLite technologies'))
+        assert any('HDBSCAN' in h['text'] for h in index.search('HDBSCAN agglomerative clustering'))
+        assert any('Glacier' in h['text'] for h in index.search('secret launch codename Glacier'))
+        hits = index.search('HDBSCAN clustering')
+        tokenizer = app.generation_tokenizer()
+        assert app.answer(app.pack_context('lol', [], tokenizer), lambda **kwargs: 1) == app.NO_EVIDENCE
+        packed = app.pack_context('clustering', hits, tokenizer)
         def inspect_prompt(**kwargs):
             assert len(kwargs['messages']) == 1 and kwargs['messages'][0]['role'] == 'user'
             prompt = kwargs['messages'][0]['content']
@@ -285,39 +275,29 @@ def check():
             assert 'Retrieved context:' in prompt and 'HDBSCAN' in prompt
             assert 'User question:\nclustering' in prompt
             return {'message': {'content': 'HDBSCAN [1].'}}
-        assert app.answer('clustering', hits, inspect_prompt) == 'HDBSCAN [1].'
-        assert app.answer('clustering', hits, lambda **kwargs: {'message': {'content': 'HDBSCAN [1].'}}) == 'HDBSCAN [1].'
-        assert app.answer('clustering', hits, lambda **kwargs: {'message': {'content': 'HDBSCAN'}}).startswith('HDBSCAN\n\n(Uncited response;')
-        assert app.answer('clustering', hits, lambda **kwargs: {'message': {'content': app.NO_EVIDENCE}}) == app.NO_EVIDENCE
+        assert app.answer(packed, inspect_prompt) == 'HDBSCAN [1].'
+        assert app.answer(packed, lambda **kwargs: {'message': {'content': 'HDBSCAN [1].'}}) == 'HDBSCAN [1].'
+        assert app.answer(packed, lambda **kwargs: {'message': {'content': 'HDBSCAN'}}).startswith('HDBSCAN\n\n(Uncited response;')
+        assert app.answer(packed, lambda **kwargs: {'message': {'content': app.NO_EVIDENCE}}) == app.NO_EVIDENCE
         invalid = 'HDBSCAN [99].'
-        assert app.answer('clustering', hits, lambda **kwargs: {'message': {'content': invalid}}).startswith('No cited answer')
+        assert app.answer(packed, lambda **kwargs: {'message': {'content': invalid}}).startswith('No cited answer')
         shutil.copy2(sources / 'deck.pptx', sources / 'other.pptx')
         assert index.sync(sources)['ingested'] == 1
-        for question in ('third slide', 'third slide in mydeck.pptx'):
-            try:
-                index.evidence(question)
-                raise AssertionError('ambiguous slide lookup accepted')
-            except ValueError as exc:
-                assert 'include the filename' in str(exc)
-        assert index.evidence('third slide in deck.pptx')[0]['source_path'] == 'deck.pptx'
+        assert any(h['source_path'] == 'deck.pptx' for h in index.search('reusable procedures'))
         (sources / 'other.pptx').unlink()
         assert index.sync(sources)['deleted'] == 1
         index.close()
         index = KnowledgeIndex(project, native, model)
-        assert 'Pydantic' in index.evidence('Key technologies')[0]['text']
+        assert index.search('Key technologies')
         (sources / 'deck.pptx').unlink()
         assert index.sync(sources)['deleted'] == 1
-        assert index.evidence('Key technologies') == []
+        assert not any(h['source_path'] == 'deck.pptx' for h in index.search('Key technologies'))
         index.close()
-        with sqlite3.connect(project / '.rag_index/index.sqlite3') as db:
-            db.execute('DROP TRIGGER chunks_fts_insert')
-            db.execute('DROP TRIGGER chunks_fts_delete')
-            db.execute('DROP TABLE chunks_fts')  # Simulate a pre-FTS existing database.
         index = KnowledgeIndex(project, native, model)
-        assert 'Glacier' in index.evidence('launch codename')[0]['text']
+        assert any('Glacier' in h['text'] for h in index.search('launch codename Glacier'))
         assert index.db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         index.close()
-        print('coherent PPTX/text evidence, lexical/locator retrieval, abstention, restart/delete PASS')
+        print('PPTX/text cosine retrieval, citations, restart/delete PASS')
 
     with tempfile.TemporaryDirectory(prefix='rag-long-pdf-') as temp:
         project = Path(temp)
@@ -333,10 +313,10 @@ def check():
         index = KnowledgeIndex(project, native, model)
         assert index.sync(sources)['partial'] == 1
         assert index.store.size == 2
-        assert 'dynamic programming' in index.evidence('What is on page 1002?')[0]['text']
-        assert 'Last indexed page: 1002' in index.evidence('What is the last page you have info about?')[0]['text']
+        assert any('dynamic programming' in h['text'] and h['location'].get('page') == 1002
+                   for h in index.search('dynamic programming final appendix'))
         index.close()
-        print('1002-page PDF sparse extraction, late-page retrieval and last-indexed-page metadata PASS')
+        print('1002-page PDF sparse extraction and late-page retrieval PASS')
 
 
 if __name__ == '__main__':

@@ -50,7 +50,7 @@ PYBIND11_MODULE(cpp_embedder, m) {
         self.add_packed(data, size);
       }, py::arg("packed"))
       .def("search", &VectorStore::search, py::arg("query"),
-           py::arg("top_k") = 3)
+           py::arg("threshold"), py::call_guard<py::gil_scoped_release>())
       .def_property_readonly("size", &VectorStore::size)
       .def_property_readonly("dim", &VectorStore::dim);
 }

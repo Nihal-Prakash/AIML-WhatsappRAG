@@ -1,4 +1,6 @@
-# Ingestion and embedding optimization log
+# Ingestion and embedding optimization (historical)
+
+This records earlier experiments and their former fixed-count/hybrid retrieval path. For the current threshold-based implementation, use `GUIDE.md` and `README.md`.
 
 This note records every application change, its reason, measurements, and the limits of the evidence. The architecture diagram was created first from the actual `main.py` → `rag_backend.index` → `ingestion/` → `cpp_embedder` → SQLite/VectorStore → Ollama flow. Source: `docs/architecture.mmd`; rendered: `docs/architecture.svg`. Graphify was unnecessary for this small owned code surface. The old text/demo pipeline was later removed after an import audit (see below).
 

@@ -23,7 +23,7 @@ if args.trials < 1:
 args.output.parent.mkdir(parents=True, exist_ok=True)
 sys.path[:0] = [str(args.code_root), str(args.build_dir or args.code_root / 'embedder/build')]
 import cpp_embedder
-from rag_backend.index import KnowledgeIndex, hash_file
+from rag_backend.index import KnowledgeIndex, SIMILARITY_THRESHOLD, hash_file
 from rag_backend.progress import Progress
 
 
@@ -63,7 +63,17 @@ for trial in range(args.trials):
         index.reload()
         reload_s = time.perf_counter() - t0
         queries = ['How many teeth does an adult cat have?', 'How long do cats sleep?', 'Example3 close volume']
-        hits = [[(h['source_path'], h['text']) for h in index.search(q)] for q in queries]
+        assert index.store is not None
+        retrievals = []
+        for q in queries:
+            vector = native.embed(q)
+            t0 = time.perf_counter()
+            candidates = index.store.search(vector, SIMILARITY_THRESHOLD)
+            scan_s = time.perf_counter() - t0
+            t0 = time.perf_counter()
+            hits = index.search(q)
+            retrievals.append(dict(query=q, candidates=len(candidates), scan_s=scan_s,
+                                   full_search_s=time.perf_counter() - t0, returned=len(hits)))
         (sources / 'facts.txt').write_text(text + '\n\nA new isolated benchmark paragraph about orbital mechanics.\n')
         progress2 = Progress(StringIO())
         t0 = time.perf_counter()
@@ -74,7 +84,7 @@ for trial in range(args.trials):
             edited_s=changed_s, chunks=len(rows), stages=progress.times, edit_stages=progress2.times,
             embedded=progress.embedded, reused=getattr(progress, 'reused', 0),
             edit_embedded=progress2.embedded, edit_reused=getattr(progress2, 'reused', 0),
-            semantic_sha256=semantic, vectors_sha256=blob_hash, top3=hits))
+            semantic_sha256=semantic, vectors_sha256=blob_hash, retrievals=retrievals))
         if trial == 0:
             args.output.with_suffix('.vectors').write_bytes(b''.join(r[3] for r in rows))
         index.close()

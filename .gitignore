@@ -2,6 +2,7 @@
 .rag_index/
 sources/
 .planning/
+/study/
 .env
 .env.*
 *.pem
